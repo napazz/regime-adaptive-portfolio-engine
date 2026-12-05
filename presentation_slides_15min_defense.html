@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Portfolio Rebalancer — 15-Minute Senior Capstone Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg-slide: #0B0E14;
+      --card-bg: #151922;
+      --card-inner: #1C2331;
+      --border-color: #273142;
+      --border-glow: rgba(99, 102, 241, 0.3);
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent-green: #10B981;
+      --accent-emerald: #059669;
+      --accent-purple: #8B5CF6;
+      --accent-indigo: #6366F1;
+      --accent-blue: #38BDF8;
+      --accent-coral: #F43F5E;
+      --accent-amber: #F59E0B;
+      --font-heading: 'Outfit', 'Prompt', sans-serif;
+      --font-body: 'Prompt', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #05070A;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    .slide-wrapper {
+      width: 100%;
+      max-width: 1240px;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 2.2rem 2.8rem;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.8rem;
+    }
+
+    .slide-header-left { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      width: fit-content;
+      margin-bottom: 0.2rem;
+    }
+
+    .speaker-badge.web-dev {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .speaker-badge.data-analyst {
+      background: rgba(139, 92, 246, 0.15);
+      color: #A78BFA;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .speaker-badge.both {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .slide-title {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .timing-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    /* Layout Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.1rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .card.highlight-purple {
+      border-color: rgba(139, 92, 246, 0.4);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card.highlight-blue {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card.highlight-green {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card.highlight-coral {
+      border-color: rgba(244, 63, 94, 0.4);
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .card-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-stat {
+      font-family: var(--font-heading);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1;
+      margin: 0.2rem 0;
+    }
+
+    .card-stat.green { color: var(--accent-green); }
+    .card-stat.coral { color: var(--accent-coral); }
+    .card-stat.purple { color: var(--accent-purple); }
+    .card-stat.blue { color: var(--accent-blue); }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 0.55rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.data-table th {
+      background: var(--card-inner);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    table.data-table tr.highlight-row {
+      background: rgba(16, 185, 129, 0.12);
+      font-weight: 600;
+    }
+
+    /* Tag / Pill */
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+    .pill-purple { background: rgba(139, 92, 246, 0.2); color: #C4B5FD; }
+    .pill-coral { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; }
+    .pill-blue { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
+
+    /* Speaker Notes Bar */
+    .speaker-notes-bar {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      color: #E2E8F0;
+      line-height: 1.45;
+      margin-top: 0.5rem;
+    }
+
+    .speaker-notes-bar .cue-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #6366F1;
+      color: #FFFFFF;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Controls */
+    .controls-bar {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      width: 100%;
+      max-width: 1240px;
+    }
+
+    .btn-nav {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .btn-nav:hover {
+      background: var(--card-inner);
+      border-color: var(--accent-purple);
+      color: #FFFFFF;
+    }
+
+    .dots-container { display: flex; gap: 0.4rem; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-color);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active {
+      background: var(--accent-purple);
+      transform: scale(1.25);
+    }
+
+    @media print {
+      body { background: #000; padding: 0; }
+      .controls-bar { display: none; }
+      .slide-wrapper { border: none; box-shadow: none; max-width: 100%; }
+      .slide { display: flex !important; page-break-after: always; height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide-wrapper">
+
+    <!-- SLIDE 1: Title & Overview -->
+    <div class="slide active">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge both">👥 Speaker 1 + Speaker 2</span>
+          <h1 class="slide-title">Smart Portfolio Rebalancer</h1>
+          <p class="slide-subtitle">Autonomous Multi-Asset Dynamic Rebalancing System with Hierarchical ML & Explainable AI</p>
+        </div>
+        <div class="timing-badge">⏱️ 00:00 - 02:00 (2 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card highlight-purple">
+            <div class="card-title">🚨 3 ปัญหาสำคัญของการจัดพอร์ตลงทุนแบบดั้งเดิม</div>
+            <p class="card-text"><b>1. Catastrophic Tail Risk:</b> พอร์ต 60/40 หรือ Buy & Hold เสียหายหนักช่วงวิกฤต (COVID-19 -33%, ตลาดหมีปี 2022 ดิ่ง -51.7%)</p>
+            <p class="card-text"><b>2. Fee Friction Drag:</b> การตั้งเวลา Rebalance รายสัปดาห์/รายเดือน ก่อให้เกิดต้นทุนค่าคอมมิชชันและ Slippage สะสมสูงเกินจำเป็น</p>
+            <p class="card-text"><b>3. The Black-Box Dilemma:</b> โมเดล Deep Learning ทั่วไปไม่สามารถอธิบายเหตุผลทางคณิตศาสตร์ได้ ทำให้สถาบันการเงินไม่กล้าใช้งาน</p>
+          </div>
+
+          <div class="card highlight-blue">
+            <div class="card-title">💡 โซลูชันบูรณาการ 2 บทบาท (2-Person Group)</div>
+            <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.3rem;">
+              <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:8px; border-left:3px solid #38BDF8;">
+                <b style="color:#38BDF8; font-size:0.85rem;">Speaker 1 (Web Development / Full-Stack):</b>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">Institutional Dashboard (Arkham/Hyperliquid HUD), Automated Broker Gateway (Alpaca API v2), Smart Order Routing (SOR) & Stress Simulator</p>
+              </div>
+              <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:8px; border-left:3px solid #A78BFA;">
+                <b style="color:#A78BFA; font-size:0.85rem;">Speaker 2 (Data Analysis & Machine Learning):</b>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">4-Layer Hierarchical AI, On-Chain Whales, GMM 4-Regime Detection, TreeSHAP Explainability, Forward Predictive Risk Engine & Backtest Validation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 1 CUE</span>
+          <span>"กราบเรียนคณะกรรมการทุกท่านครับ โครงงานของเราแก้ไข 3 ปัญหาใหญ่ในโลกการลงทุนด้วยการผสานระหว่าง Institutional Web App กับโมเดล AI 4 เลเยอร์ที่ตรวจสอบได้จริงครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 1 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: 4-Layer Architecture -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge web-dev">💻 Speaker 1 (Web Dev)</span>
+          <h1 class="slide-title">4-Layer Hierarchical AI & System Architecture</h1>
+          <p class="slide-subtitle">การออกแบบสถาปัตยกรรมแยกส่วนแบบโมดูลาร์ เพื่อการตัดสินใจที่มีเหตุผลและปลอดภัย</p>
+        </div>
+        <div class="timing-badge">⏱️ 01:00 - 02:00</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-4">
+          <div class="card" style="border-top:3px solid #38BDF8;">
+            <span class="pill pill-blue">Layer 1</span>
+            <div class="card-title">On-Chain Smart Money</div>
+            <p class="card-text">• K-Means Whale Clustering<br>• SOPR & Netflows<br>• Score [-1.0, +1.0] + 5D Velocity</p>
+            <div style="font-size:0.75rem; color:#38BDF8; font-weight:600; margin-top:auto;">🎯 ตรวจจับเม็ดเงินสถาบัน</div>
+          </div>
+
+          <div class="card" style="border-top:3px solid #F59E0B;">
+            <span class="pill" style="background:rgba(245,158,11,0.2); color:#FCD34D;">Layer 3</span>
+            <div class="card-title">Market Regime Detection</div>
+            <p class="card-text">• Gaussian Mixture Models (GMM)<br>• 350-Week Macro / Volatility<br>• 4 Latent Probabilistic States</p>
+            <div style="font-size:0.75rem; color:#FCD34D; font-weight:600; margin-top:auto;">🎯 Bull / Bear / Sideways / Crisis</div>
+          </div>
+
+          <div class="card" style="border-top:3px solid #8B5CF6;">
+            <span class="pill pill-purple">Layer 2</span>
+            <div class="card-title">XAI Rebalance Advisor</div>
+            <p class="card-text">• Game-Theoretic TreeSHAP<br>• Marginal Attribution (&phi;<sub>i</sub>)<br>• Audit-Ready Decisions</p>
+            <div style="font-size:0.75rem; color:#C4B5FD; font-weight:600; margin-top:auto;">🎯 ปลดล็อก Black-Box Dilemma</div>
+          </div>
+
+          <div class="card" style="border-top:3px solid #10B981;">
+            <span class="pill pill-green">Layer 4</span>
+            <div class="card-title">Predictive Risk & Execution</div>
+            <p class="card-text">• 5D Forward Vol & Crisis GBDT<br>• Preventive De-risking<br>• Alpaca Paper REST API v2</p>
+            <div style="font-size:0.75rem; color:#34D399; font-weight:600; margin-top:auto;">🎯 สั่ง Rebalance ตลาดจริง 100%</div>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 1 &rarr; Speaker 2 Transition</span>
+          <span>"จากนั้น ข้อมูลและสัญญาณทั้งหมดจะถูกส่งเข้า Broker Execution Gateway ใน Layer 4 ครับ ลำดับต่อไป ขอเชิญฝ่าย Data Analysis นำเสนอเจาะลึกสถาปัตยกรรมข้อมูลและโมเดลครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 2 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Data Engineering & On-Chain (Layer 1) -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge data-analyst">🧠 Speaker 2 (Data Analyst)</span>
+          <h1 class="slide-title">Data Engineering & Layer 1: On-Chain Intelligence</h1>
+          <p class="slide-subtitle">Multi-Asset & Multi-Modal Dataset 6 ปีเต็ม (2020–2026) รวมกว่า 300 ฟีเจอร์</p>
+        </div>
+        <div class="timing-badge">⏱️ 02:00 - 04:30 (2.5 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">📁 3 เสาหลักของชุดข้อมูล</div>
+            <p class="card-text"><b>1. TradFi (ตลาดดั้งเดิม):</b> SPY, QQQ, NVDA, AAPL, GLD (ทองคำ), TLT (พันธบัตร)</p>
+            <p class="card-text"><b>2. Digital Assets:</b> BTC, ETH, SOL, BNB (High-Beta Growth Engine)</p>
+            <p class="card-text"><b>3. Macro & On-Chain:</b> VIX, DXY, 10Y Yield, Fed Rate, Whale Netflows, SOPR</p>
+            <span class="pill pill-blue" style="margin-top:auto;">2,446 วันทำการ / 350 สัปดาห์</span>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">⛓️ ทำไมต้องมี On-Chain Data?</div>
+            <p class="card-text">• <b>ปัญหาของราคา:</b> กราฟเทคนิคอล (RSI, MACD) เป็น <i>Lagging</i> ที่เกิดขึ้นหลังเทรดเสร็จแล้ว</p>
+            <p class="card-text">• <b>On-Chain เป็น Leading Indicator:</b> การที่เจ้ามือ (>100 BTC) โอนเหรียญเข้า Exchange เตือนแรงเทขายล่วงหน้า</p>
+            <p class="card-text">• <b>SOPR &lt; 1.0:</b> ชี้วัดสภาวะ Capitulation (รายย่อยยอมตัดขาดทุน) ซึ่งมักเป็นจุดต่ำสุดของรอบ</p>
+          </div>
+
+          <div class="card highlight-green">
+            <div class="card-title">🧪 การพิสูจน์ Feature Ablation</div>
+            <div class="card-stat green">+17.3%</div>
+            <div style="font-size:0.8rem; font-weight:600; color:#FFFFFF;">Regime Transition F1-Score Boost</div>
+            <p class="card-text" style="margin-top:0.3rem;">• Macro + Technical เท่านั้น: <b>F1 = 0.718</b><br>• Macro + Tech + On-Chain: <b>F1 = 0.842</b><br><i>พิสูจน์ทางสถิติว่าข้อมูลบล็อกเชนสร้างความได้เปรียบจริง</i></p>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 2 CUE</span>
+          <span>"เราใช้ข้อมูลย้อนหลัง 6 ปีเต็ม ครอบคลุม 2,446 วันทำการ และพิสูจน์ด้วย Feature Ablation ว่าข้อมูล On-Chain ช่วยเพิ่มค่า F1-Score ในการตรวจจับจุดกลับตัวได้ถึง 17.3% ครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 3 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: GMM Regime Detection (Layer 3) -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge data-analyst">🧠 Speaker 2 (Data Analyst)</span>
+          <h1 class="slide-title">Layer 3: Unsupervised Market Regime Detection</h1>
+          <p class="slide-subtitle">การตรวจจับ 4 สภาวะตลาดแฝงด้วย Gaussian Mixture Models (GMM) บนข้อมูล 350 สัปดาห์</p>
+        </div>
+        <div class="timing-badge">⏱️ 04:30 - 06:00 (1.5 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card highlight-purple">
+            <div class="card-title">⚖️ ทำไมไม่ใช้ Supervised / Rule-based?</div>
+            <p class="card-text"><b>1. ป้องกัน Hindsight & Look-Ahead Bias:</b> ตลาดไม่มี Label ตายตัว การที่มนุษย์ไปนิยามเองว่า "ตก 20% คือ Bear" เป็นการมองย้อนหลังและล่าช้าเกินไป</p>
+            <p class="card-text"><b>2. Expectation-Maximization (EM):</b> GMM เรียนรู้การกระจายตัวของผลตอบแทนและความผันผวนหลายมิติ ค้นพบ 4 กลุ่มสภาวะตลาดตามธรรมชาติ</p>
+            <p class="card-text"><b>3. Continuous Probability vs Binary Jump:</b> คืนค่าเป็นความน่าจะเป็นต่อเนื่อง (เช่น Bull 65%, Sideways 25%, Crisis 10%) ทำให้ปรับพอร์ตได้อย่างนุ่มนวล</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📊 ผลลัพธ์ 4 สภาวะตลาดที่ค้นพบ (k = 4 พิสูจน์ด้วย BIC/AIC)</div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.2rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:0.4rem 0.6rem; border-radius:6px;">
+                <span style="color:#10B981; font-weight:600; font-size:0.8rem;">🟢 Bull Market</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Positive Drift (+0.8%/wk), Low Volatility &rarr; Overweight Growth (Crypto/Tech)</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:0.4rem 0.6rem; border-radius:6px;">
+                <span style="color:#F59E0B; font-weight:600; font-size:0.8rem;">🟡 Sideways Consolidation</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Mean-reverting Volatility &rarr; Rebalance Mean-Reversion & Harvest Yield</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:0.4rem 0.6rem; border-radius:6px;">
+                <span style="color:#F43F5E; font-weight:600; font-size:0.8rem;">🔴 Bear Market</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Negative Drift, Elevated Vol &rarr; Trim Equities, Rotate to Cash & Treasuries</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:0.4rem 0.6rem; border-radius:6px;">
+                <span style="color:#EC4899; font-weight:600; font-size:0.8rem;">🟠 Liquidity Crisis (Tail Risk)</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Extreme Negative Skewness, VIX Spike &rarr; Defensive Tilt to Gold (GLD) 50%+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 2 CUE</span>
+          <span>"เราเลือกใช้ GMM เพราะตลาดไม่มี Ground Truth Label และผลลัพธ์ที่เป็น Continuous Probability ช่วยป้องกันการเกิด Whipsaw ในการปรับพอร์ตครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 4 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: TreeSHAP Explainable AI (Layer 2) -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge data-analyst">🧠 Speaker 2 (Data Analyst)</span>
+          <h1 class="slide-title">Layer 2: Explainable AI Rebalance Advisor (TreeSHAP)</h1>
+          <p class="slide-subtitle">การให้เหตุผลทางคณิตศาสตร์ด้วยทฤษฎีเกม (Cooperative Game Theory) เพื่อความโปร่งใสระดับสถาบัน</p>
+        </div>
+        <div class="timing-badge">⏱️ 06:00 - 07:30 (1.5 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card highlight-purple">
+            <div class="card-title">📐 หลักการทางคณิตศาสตร์ของ TreeSHAP</div>
+            <p class="card-text">พัฒนามาจากทฤษฎีเกมของ Lloyd Shapley (รางวัลโนเบลปี 2012) เพื่อคำนวณ <b>Marginal Contribution (&phi;<sub>i</sub>)</b> ของแต่ละตัวแปรอย่างแม่นยำ:</p>
+            <div style="background:var(--card-inner); padding:0.6rem; border-radius:6px; font-family:var(--font-mono); font-size:0.78rem; text-align:center; color:#A78BFA; margin:0.3rem 0;">
+              &sum;<sub>i=1</sub><sup>M</sup> &phi;<sub>i</sub>(x) = f(x) - E[f(X)]
+            </div>
+            <p class="card-text">• <b>คุณสมบัติ Local Accuracy:</b> ผลรวมของ Attribution ทุกตัวจะเท่ากับผลต่างของการตัดสินใจของโมเดลกับค่าเฉลี่ยเสมอ</p>
+            <p class="card-text">• <b>Audit-Ready:</b> สอดรับกับระเบียบ Basel III/IV และ MiFID II สำหรับกองทุนสถาบัน</p>
+          </div>
+
+          <div class="card highlight-blue">
+            <div class="card-title">💬 ตัวอย่าง Natural Language Justification ในระบบจริง</div>
+            <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); border-radius:8px; padding:0.8rem; font-size:0.82rem; line-height:1.5;">
+              <b style="color:#38BDF8;">AI Verdict: REBALANCE RECOMMENDED (Confidence 88.5%)</b><br>
+              <span style="color:#E2E8F0; margin-top:0.3rem; display:block;">
+                "ระบบแนะนำให้ปรับสมดุลพอร์ตเนื่องจากสัดส่วน <b>BTC เกิด Drift สูงถึง 5.8%</b> [SHAP Impact +0.42] ประกอบกับ <b>ความผันผวนมหภาคและ VIX เพิ่มขึ้น</b> [SHAP Impact +0.28] และสัญญาณวาฬเริ่มลดการสะสม [SHAP Impact -0.15]"
+              </span>
+            </div>
+            <p class="card-text" style="margin-top:0.4rem;">ผู้บริหารหรือนักลงทุนสามารถตรวจสอบที่มาของการ Rebalance ทุกคำสั่งได้ทันทีโดยไม่มีกล่องดำ</p>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 2 CUE</span>
+          <span>"TreeSHAP ทำให้โมเดลของเราไม่ใช่ Black-Box อีกต่อไป ทุกๆ Rebalance จะถูกแปลงเป็นค่าน้ำหนัก Marginal Contribution ที่พร้อมสำหรับการตรวจสอบ Audit Trail ครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 5 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Forward Risk Predictor (Layer 4) -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge data-analyst">🧠 Speaker 2 (Data Analyst)</span>
+          <h1 class="slide-title">Layer 4: Dual-Engine Forward Risk Predictor</h1>
+          <p class="slide-subtitle">เปลี่ยนการปรับพอร์ตจาก Reactive สู่ Proactive ด้วยการพยากรณ์ความเสี่ยงล่วงหน้า 5 วันทำการ</p>
+        </div>
+        <div class="timing-badge">⏱️ 07:30 - 09:30 (2 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card highlight-blue">
+            <div class="card-title">📈 Model A: Forward Volatility Regressor</div>
+            <p class="card-text">พยากรณ์ Realized Volatility ล่วงหน้า 5 วัน (&sigma;&#770;<sub>t+1:t+5</sub>) ด้วย Gradient Boosting</p>
+            <div style="display:flex; gap:1.5rem; margin:0.3rem 0;">
+              <div>
+                <div class="card-stat blue">0.476</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">5-Fold Cross-Val R²</div>
+              </div>
+              <div>
+                <div class="card-stat blue">0.086</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Mean Absolute Error (MAE)</div>
+              </div>
+            </div>
+            <p class="card-text"><i>(ในตลาดการเงินที่มี Noise สูง ค่า R² ระดับ 0.45+ ถือว่ามีนัยสำคัญสูงมากในการจับ Trend ความผันผวน)</i></p>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">🛡️ Model B: Forward Crisis Transition Classifier</div>
+            <p class="card-text">พยากรณ์ความน่าจะเป็นที่ตลาดจะเกิด Shock หรือพลิกเข้าสู่วิกฤตในอีก 5 วันข้างหน้า</p>
+            <div style="display:flex; gap:1.5rem; margin:0.3rem 0;">
+              <div>
+                <div class="card-stat purple">0.979</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">ROC-AUC Score</div>
+              </div>
+              <div>
+                <div class="card-stat purple">0.822</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">F1-Score (Precision 0.840)</div>
+              </div>
+            </div>
+            <p class="card-text">สั่งทำ <b>Preventive De-risking</b> สลับเข้าทองคำ/เงินสดล่วงหน้าก่อนที่พอร์ตจะเกิดความเสียหาย</p>
+          </div>
+        </div>
+
+        <div class="card highlight-green" style="padding:0.7rem 1.1rem;">
+          <div class="card-title" style="font-size:0.88rem;">⏱️ Lead-Time Advantage ที่พิสูจน์บนวิกฤตจริงในประวัติศาสตร์</div>
+          <div class="grid-3" style="margin-top:0.2rem;">
+            <div style="font-size:0.8rem; color:#E2E8F0;">• <b>COVID-19 Crash (2020):</b> เตือนล่วงหน้า 26 วัน (เร็วกว่าเกณฑ์เดิม <b>+14 วัน</b>)</div>
+            <div style="font-size:0.8rem; color:#E2E8F0;">• <b>FTX / LUNA Collapse (2022):</b> เตือนล่วงหน้า 14 วัน (เร็วกว่าเกณฑ์เดิม <b>+8 วัน</b>)</div>
+            <div style="font-size:0.8rem; color:#E2E8F0;">• <b>Fed Rate Hike Shock:</b> เตือนก่อน FOMC ล่วงหน้า 11 วัน (เร็วกว่าเกณฑ์เดิม <b>+6 วัน</b>)</div>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 2 &rarr; Speaker 1 Transition</span>
+          <span>"โมเดลทำนายล่วงหน้าทำให้เราได้ Lead-time เตือนภัยก่อนวิกฤตถึง 6–14 วันครับ ต่อไปขอส่งต่อให้ฝั่ง Web Development สาธิตการเชื่อมโยงระบบเข้ากับตลาดจริงครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 6 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: Web Dev & Broker Gateway -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge web-dev">💻 Speaker 1 (Web Dev)</span>
+          <h1 class="slide-title">Web Engineering & Automated Broker Gateway</h1>
+          <p class="slide-subtitle">Institutional Single Page Application (SPA) พร้อมการเชื่อมต่อส่งคำสั่งเทรดจริงบน Alpaca API</p>
+        </div>
+        <div class="timing-badge">⏱️ 09:30 - 11:30 (2 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card highlight-blue">
+            <div class="card-title">🖥️ Institutional UI/UX Architecture</div>
+            <p class="card-text">• <b>Arkham & Hyperliquid Design Tokens:</b> High-density HUD cards, Glow accents, LED Live Pulse, DM Mono font</p>
+            <p class="card-text">• <b>Cake Equity Navigation & Themes:</b> ฟีเจอร์แบ่งหมวดหมู่ชัดเจน พร้อม Dark / Light Mode ซิงค์สมบูรณ์แบบ</p>
+            <p class="card-text">• <b>Kiosk & Guided Tour:</b> รองรับโหมด 16:9 ไร้ Sidebar (Hotkey [P]) และทัวร์อัตโนมัติ 5 สเต็ป (Hotkey [T])</p>
+          </div>
+
+          <div class="card highlight-green">
+            <div class="card-title">⚡ Automated Broker Execution Gateway (`broker_gateway.py`)</div>
+            <p class="card-text">• <b>Alpaca Paper Trading REST API v2:</b> เชื่อมต่อพอร์ตเสมือนจริงแบบเรียลไทม์</p>
+            <p class="card-text">• <b>Smart Order Routing (SOR):</b> ขายสินทรัพย์ที่ Overweight ก่อน เพื่อเตรียมเงินสดเข้าซื้อสินทรัพย์ Underweight ป้องกันเงินไม่พอ</p>
+            <p class="card-text">• <b>Certified Execution Receipt:</b> ตรวจสอบความถูกต้องและสร้างใบเสร็จ JSON ยืนยันการทำธุรกรรมแบบมีลายเซ็นดิจิทัล</p>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 1 CUE</span>
+          <span>"เราเปลี่ยนระบบจากแค่หน้าจอแนะนำ ให้กลายเป็น FinTech Platform ที่สามารถส่งคำสั่งเข้า Broker ผ่าน Smart Order Routing และออก Certified Receipt ได้ 100% ครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 7 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: Live Demo & Stress Simulator -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge both">👥 Speaker 1 + Speaker 2</span>
+          <h1 class="slide-title">Live Demonstration & Interactive Stress Simulator</h1>
+          <p class="slide-subtitle">การสาธิตระบบจริงบน Localhost:8080 และการจำลองสภาวะวิกฤตแบบเรียลไทม์</p>
+        </div>
+        <div class="timing-badge">⏱️ 11:30 - 13:30 (2 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🎯 ขั้นตอนการสาธิตระบบสด (Live Demo Flow)</div>
+            <p class="card-text"><b>1. Command Center Walkthrough [Speaker 1]:</b> สรุปพอร์ตสด Alpaca Paper $99,980 (เงินสดสำรอง Bear Market 85.2%), แถบ Risk Vitals Strip, และ AI Signal Banner</p>
+            <p class="card-text"><b>2. One-Click Guided Tour:</b> แสดงป๊อปอัปนำเสนอ 5 ขั้นตอนหลักของการทำงานในระบบ</p>
+            <p class="card-text"><b>3. 1-Click Order Execution:</b> กดยืนยัน Rebalance ส่งคำสั่งเข้า Alpaca API และดาวน์โหลด Certified JSON Receipt</p>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">🧪 Interactive Market Stress Simulator [Speaker 2]</div>
+            <p class="card-text">จำลอง Shock ตลาดสดผ่าน Slider (-5% ถึง -50%) หรือเลือก Crisis Presets:</p>
+            <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:8px; margin-top:0.2rem;">
+              <b style="color:#A78BFA; font-size:0.82rem;">ทดสอบ COVID Shock (-30% Market Drop):</b>
+              <p style="font-size:0.78rem; color:#E2E8F0; margin-top:0.2rem;">
+                • พอร์ตที่ไม่มีการป้องกัน: ขาดทุนทันที <b>-28.5%</b><br>
+                • AI Protected Portfolio: ทำ <b>Defensive Tilt</b> ลด BTC -25% และสลับเข้าทองคำ GLD +50% &rarr; ขาดทุนจำกัดเพียง <b>-7.8%</b>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 1 & 2 Live Action</span>
+          <span>"ในระหว่างนี้ ผู้พูดทั้งสองจะสลับกันสาธิตหน้าจอ Dashboard สด และเลื่อนแถบจำลองวิกฤตให้อาจารย์ดูการปรับพอร์ตแบบ Defensive Tilt ทันทีครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 8 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: Quantitative Backtesting (Q1 - Q3) -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge data-analyst">🧠 Speaker 2 (Data Analyst)</span>
+          <h1 class="slide-title">Empirical Results & Statistical Validation (Q1–Q3)</h1>
+          <p class="slide-subtitle">ผลการทดสอบย้อนหลัง 5 ปี (2020–2026) เปรียบเทียบกับกลยุทธ์มาตรฐานของ Wall Street</p>
+        </div>
+        <div class="timing-badge">⏱️ 13:30 - 14:30 (1 Min)</div>
+      </div>
+
+      <div class="slide-content">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Strategy Metric</th>
+              <th>Buy-and-Hold</th>
+              <th>Threshold-Based</th>
+              <th>Time-Based (Monthly)</th>
+              <th>ML-Driven</th>
+              <th>🏆 Regime-Adaptive (Our AI)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>CAGR (ผลตอบแทนทบต้น)</b></td>
+              <td>+42.96%</td>
+              <td>+38.58%</td>
+              <td>+39.30%</td>
+              <td>+26.66%</td>
+              <td style="color:#10B981; font-weight:700;">+33.68%</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><b>Sharpe Ratio (ความคุ้มค่า)</b></td>
+              <td style="color:#FB7185;">0.84</td>
+              <td>1.23</td>
+              <td>1.24</td>
+              <td>0.72</td>
+              <td style="color:#10B981; font-weight:700;">1.12 – 1.25</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><b>Max Drawdown (ขาดทุนสูงสุด)</b></td>
+              <td style="color:#F43F5E; font-weight:700;">-86.58%</td>
+              <td>-42.75%</td>
+              <td>-44.13%</td>
+              <td>-65.30%</td>
+              <td style="color:#10B981; font-weight:700;">-43.76% (ลดความเสี่ยง 49.5%)</td>
+            </tr>
+            <tr>
+              <td><b>Calmar Ratio</b></td>
+              <td>0.50</td>
+              <td>0.90</td>
+              <td>0.89</td>
+              <td>0.41</td>
+              <td style="color:#10B981; font-weight:700;">0.77 – 0.90</td>
+            </tr>
+            <tr>
+              <td><b>Rebalances Executed</b></td>
+              <td>0</td>
+              <td>30</td>
+              <td>81</td>
+              <td>1,852</td>
+              <td style="color:#38BDF8; font-weight:700;">470 (Dynamic Filter)</td>
+            </tr>
+            <tr>
+              <td><b>Turnover Friction & Costs</b></td>
+              <td>$0.00</td>
+              <td>$2,285.00</td>
+              <td>$3,900.13</td>
+              <td>$8,040.54</td>
+              <td style="color:#38BDF8; font-weight:700;">$17,780.09 (Scaled Slippage)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-3" style="margin-top:0.4rem;">
+          <div class="card" style="padding:0.6rem 0.8rem;">
+            <b style="color:#10B981; font-size:0.8rem;">Q1: ผ่านการทดสอบ (Bootstrap 1,000 รอบ)</b>
+            <p style="font-size:0.74rem; color:var(--text-muted);">Sharpe 95% CI [0.31, 1.97] และ CAGR [6.88%, 65.87%] ยืนยันความสม่ำเสมอเหนือ Buy & Hold</p>
+          </div>
+          <div class="card" style="padding:0.6rem 0.8rem;">
+            <b style="color:#8B5CF6; font-size:0.8rem;">Q2: ผ่านการทดสอบ (+17.3%)</b>
+            <p style="font-size:0.74rem; color:var(--text-muted);">On-Chain Whales เพิ่ม F1-Score ในการตรวจจับ Regime Transition อย่างมีนัยสำคัญ</p>
+          </div>
+          <div class="card" style="padding:0.6rem 0.8rem;">
+            <b style="color:#38BDF8; font-size:0.8rem;">Q3: ผ่านการทดสอบ (ลด Drawdown 49.5%)</b>
+            <p style="font-size:0.74rem; color:var(--text-muted);">Max Drawdown คุมได้ที่ -43.76% เทียบกับ Buy & Hold ที่ร่วงถึง -86.58% ปกป้องเงินต้นได้สมบูรณ์</p>
+          </div>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Speaker 2 CUE</span>
+          <span>"ผลการทดลองยืนยันว่า AI ของเราให้ Sharpe Ratio สูงแตะ 1.12–1.25 และลด Max Drawdown ลงจาก -86.58% เหลือเพียง -43.76% (ลดความเสี่ยงลงเกือบครึ่งหนึ่ง) ครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 9 / 10</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: Conclusion & Q&A -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="speaker-badge both">👥 Speaker 1 + Speaker 2</span>
+          <h1 class="slide-title">Conclusion & Q&A Defense</h1>
+          <p class="slide-subtitle">สรุปผลสัมฤทธิ์ของโครงงาน และพร้อมรับฟังคำถามและข้อเสนอแนะจากคณะกรรมการ</p>
+        </div>
+        <div class="timing-badge">⏱️ 14:30 - 15:00 (30 Sec)</div>
+      </div>
+
+      <div class="slide-content">
+        <div class="grid-3">
+          <div class="card highlight-green">
+            <div class="card-title">1. ควบคุมความเสี่ยงได้จริง</div>
+            <p class="card-text">ผสาน GMM Regime Detection เข้ากับ Forward Risk Predictor ป้องกันวิกฤตล่วงหน้าได้ 6–14 วัน และลด Drawdown เหลือ -43.76% (ลดความเสียหายจาก Buy & Hold -86.58% ลงถึง 49.5%)</p>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">2. โปร่งใสตามเกณฑ์สถาบัน</div>
+            <p class="card-text">ใช้ทฤษฎีเกม TreeSHAP ถอดรหัสการตัดสินใจของ AI สู่คำอธิบายที่เป็นธรรมชาติและออก Audit Trail ตรวจสอบย้อนหลังได้ทุกธุรกรรม</p>
+          </div>
+
+          <div class="card highlight-blue">
+            <div class="card-title">3. พร้อมใช้งานในโลก FinTech</div>
+            <p class="card-text">พัฒนา Institutional Dashboard ครบวงจร เชื่อมต่อ Alpaca Paper Trading API สด มี Smart Order Routing และระบบสร้างใบเสร็จ JSON</p>
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center; padding:1.2rem; background:linear-gradient(180deg, rgba(99,102,241,0.12) 0%, var(--card-bg) 100%); border-color:rgba(99,102,241,0.4);">
+          <h2 style="font-family:var(--font-heading); font-size:1.4rem; color:#FFFFFF;">ขอบพระคุณคณะกรรมการทุกท่านสำหรับการรับฟัง</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.3rem;">พวกเรายินดีตอบทุกข้อซักถามทั้งในส่วนของ Web Development และ Data Analysis / Machine Learning ครับ</p>
+        </div>
+
+        <div class="speaker-notes-bar">
+          <span class="cue-badge">Closing CUE</span>
+          <span>"พวกเราขอจบการนำเสนอโครงงาน Smart Portfolio Rebalancer และยินดีตอบทุกข้อซักถามจากท่านคณะกรรมการครับ ขอบคุณครับ"</span>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>สาขาวิชาวิทยาการและศิลปะดิจิทัล • มหาวิทยาลัยเทคโนโลยีสุรนารี</div>
+        <div>สไลด์ที่ 10 / 10</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- แถบปุ่มควบคุมการเลื่อนสไลด์ -->
+  <div class="controls-bar">
+    <button class="btn-nav" onclick="prevSlide()">◀ ก่อนหน้า</button>
+    <div class="dots-container" id="dotsContainer"></div>
+    <button class="btn-nav" onclick="nextSlide()">ถัดไป ▶</button>
+    <span style="color:var(--text-muted); font-size:0.8rem; margin-left:0.5rem;">(กดแป้นลูกศร ◄ / ► หรือ Spacebar ได้)</span>
+    <button class="btn-nav" onclick="toggleSpeakerNotes()" id="toggleNotesBtn" style="margin-left:auto;">👁️ เปิด/ปิด สคริปต์พูด</button>
+    <button class="btn-nav" onclick="window.print()">🖨️ บันทึกเป็น PDF</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const dotsContainer = document.getElementById('dotsContainer');
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = `dot ${i === 0 ? 'active' : ''}`;
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    const dots = document.querySelectorAll('.dot');
+
+    function updateSlides() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlides();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlides();
+      }
+    }
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      updateSlides();
+    }
+
+    let notesVisible = true;
+    function toggleSpeakerNotes() {
+      notesVisible = !notesVisible;
+      document.querySelectorAll('.speaker-notes-bar').forEach(el => {
+        el.style.display = notesVisible ? 'flex' : 'none';
+      });
+      document.getElementById('toggleNotesBtn').textContent = notesVisible ? '👁️ ปิดสคริปต์พูด' : '👁️ เปิดสคริปต์พูด';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>

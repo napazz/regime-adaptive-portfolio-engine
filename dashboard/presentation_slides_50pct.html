@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สไลด์นำเสนอความก้าวหน้า Capstone 50% (Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-slide: #0F1117;
+      --card-bg: #1A1D27;
+      --card-inner: #242938;
+      --border-color: #2E3648;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent-green: #10B981;
+      --accent-emerald: #059669;
+      --accent-purple: #8B5CF6;
+      --accent-blue: #3B82F6;
+      --accent-coral: #F43F5E;
+      --accent-amber: #F59E0B;
+      --font-heading: 'Outfit', 'Prompt', sans-serif;
+      --font-body: 'Prompt', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #060709;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    /* Container สไลด์หลัก */
+    .slide-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Slide Content Pages */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 2rem 3rem;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Header ของสไลด์ */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .slide-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .slide-badge {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 20px;
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--accent-purple);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .slide-title {
+      font-family: var(--font-heading);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .slide-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .slide-number {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* ส่วนเนื้อหาในสไลด์ */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.8rem;
+      min-height: 0;
+    }
+
+    /* กริดการ์ด */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card.highlight-purple {
+      border-color: rgba(139, 92, 246, 0.4);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card.highlight-green {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--card-bg) 100%);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-stat {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1;
+      margin: 0.15rem 0;
+    }
+
+    .card-stat.green { color: var(--accent-green); }
+    .card-stat.coral { color: var(--accent-coral); }
+    .card-stat.purple { color: var(--accent-purple); }
+    .card-stat.amber { color: var(--accent-amber); }
+
+    /* ตารางผลลัพธ์ */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 0.45rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.data-table th {
+      background: var(--card-inner);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr.highlight-row {
+      background: rgba(16, 185, 129, 0.1);
+      font-weight: 600;
+    }
+
+    .tag-stat {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .tag-green { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+    .tag-coral { background: rgba(244, 63, 94, 0.2); color: var(--accent-coral); }
+    .tag-purple { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+
+    /* Footer ของสไลด์ */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.6rem;
+      margin-top: 0.8rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* แถบควบคุม Navigation ด้านล่าง */
+    .controls-bar {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #14161F;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-nav {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      color: #FFFFFF;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .btn-nav:hover {
+      background: var(--accent-purple);
+      border-color: var(--accent-purple);
+      transform: translateY(-1px);
+    }
+
+    .dots-container {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-color);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot.active {
+      background: var(--accent-purple);
+      width: 24px;
+      border-radius: 6px;
+    }
+
+    /* ปริ้นท์เป็น PDF */
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .controls-bar { display: none; }
+      .slide-wrapper {
+        border: none;
+        box-shadow: none;
+        max-width: 100%;
+        aspect-ratio: auto;
+      }
+      .slide {
+        display: flex !important;
+        opacity: 1 !important;
+        position: relative;
+        page-break-after: always;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- กล่องสไลด์นำเสนอ -->
+  <div class="slide-wrapper" id="slideDeck">
+
+    <!-- ==========================================
+         SLIDE 1: COVER
+         ========================================== -->
+    <div class="slide active">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">MILESTONE 2 : PROTOTYPE 50%</span>
+          <h1 class="slide-title">ระบบปรับสมดุลพอร์ตการลงทุนอัจฉริยะด้วย AI ที่อธิบายได้</h1>
+          <p class="slide-subtitle">AI-Powered Multi-Asset Smart Portfolio Rebalancing System with Explainable AI</p>
+        </div>
+        <div class="slide-number">01 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card highlight-purple">
+            <div class="card-title">🎯 วัตถุประสงค์การประเมินความก้าวหน้า 50%</div>
+            <p class="card-text">
+              นำเสนอ <strong>ผลการวิเคราะห์ข้อมูลด้วยสถิติขั้นกลางหรือขั้นสูง</strong> เพื่อพิสูจน์การตอบคำถามวิจัยและโจทย์ปัญหาหลักของธุรกิจ พร้อมสาธิต <strong>ระบบต้นแบบ Interactive Dashboard</strong> ที่ทำงานสอดคล้องกับแบบจำลองจริง
+            </p>
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <div style="font-size: 0.85rem; color: #D1D5DB;">📌 <strong>คำถามหลัก Q1:</strong> AI ช่วยลด Max Drawdown และเพิ่ม Sharpe ได้จริงหรือไม่?</div>
+              <div style="font-size: 0.85rem; color: #D1D5DB;">📌 <strong>คำถามหลัก Q2:</strong> ข้อมูล On-chain & Macro ช่วยเพิ่มความแม่นยำและเตือนภัยล่วงหน้าได้จริงหรือไม่?</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚠️ ปัญหาสำคัญในตลาดจริง (Problem Statement)</div>
+            <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.5rem;">
+              <div style="background: var(--card-inner); padding: 0.8rem; border-radius: 8px; border-left: 3px solid var(--accent-coral);">
+                <strong style="color: var(--accent-coral);">1. ความเสี่ยงขาดทุนรุนแรง:</strong> พอร์ตสินทรัพย์ดิจิทัลแบบ Buy-and-Hold เผชิญกับ Max Drawdown สูงถึง <strong>-86.58%</strong>
+              </div>
+              <div style="background: var(--card-inner); padding: 0.8rem; border-radius: 8px; border-left: 3px solid var(--accent-amber);">
+                <strong style="color: var(--accent-amber);">2. ขาดความยืดหยุ่น:</strong> การปรับพอร์ตตามรอบเวลาคงที่ (Time-based) ไม่ตอบสนองต่อวิกฤตเฉียบพลัน
+              </div>
+              <div style="background: var(--card-inner); padding: 0.8rem; border-radius: 8px; border-left: 3px solid var(--accent-blue);">
+                <strong style="color: var(--accent-blue);">3. Black-Box Barrier:</strong> โมเดล AI ส่วนใหญ่ไม่สามารถอธิบายเหตุผล (Lack of Transparency)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>หลักสูตรวิทยาการสารสนเทศและดิจิทัลคอนเทนต์ (Digital Arts and Science)</div>
+        <div>มหาวิทยาลัยเทคโนโลยีสุรนารี (Suranaree University of Technology)</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 2: STATISTICAL METHODOLOGY
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">RESEARCH METHODOLOGY</span>
+          <h2 class="slide-title">กรอบการวิเคราะห์ด้วยสถิติขั้นกลางและขั้นสูง</h2>
+          <p class="slide-subtitle">การผสมผสานสถิติเชิงอนุมาน, การจำลอง Resampling และตัวชี้วัดความเสี่ยงเชิงลึก</p>
+        </div>
+        <div class="slide-number">02 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card highlight-purple">
+            <div class="card-title">🎲 1. Non-Parametric Resampling</div>
+            <p class="card-text">
+              <strong>Block Bootstrap (1,000 Iterations):</strong><br>
+              ใช้ขนาด Block Size = 21 วัน เพื่อคงสภาพ Autocorrelation ของผลตอบแทนในตลาดจริง หาช่วงความเชื่อมั่น <strong>95% Confidence Interval (CI)</strong> ของ Sharpe Ratio และ CAGR โดยไม่อิงสมมติฐาน Normal Distribution
+            </p>
+          </div>
+
+          <div class="card highlight-green">
+            <div class="card-title">🛡️ 2. Advanced Risk Analytics</div>
+            <p class="card-text">
+              <strong>Tail-Risk & Downside Metrics:</strong><br>
+              • <strong>VaR 95% (1-Day):</strong> ขาดทุนสูงสุดในวันปกติ<br>
+              • <strong>CVaR (Expected Shortfall):</strong> ขาดทุนเฉลี่ยกรณีหลุด VaR<br>
+              • <strong>Sortino Ratio:</strong> วัดผลตอบแทนเทียบ Downside Risk<br>
+              • <strong>Dynamic Beta ($\beta$):</strong> ความอ่อนไหวต่อ S&P 500
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🧠 3. Probabilistic & XAI Models</div>
+            <p class="card-text">
+              <strong>GMM & SHAP Game Theory:</strong><br>
+              • <strong>Gaussian Mixture Models:</strong> จำแนกสภาวะตลาด 4 Regime (Bull, Bear, Sideways, Crisis)<br>
+              • <strong>Game-Theoretic SHAP Values:</strong> แจกแจงผลกระทบของ Feature เชิงคณิตศาสตร์ว่าปัจจัยใดผลักดันการ Rebalance
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>ระเบียบวิธีทางสถิติสอดคล้องกับมาตรฐานการประเมินความเสี่ยงกองทุนสากล</div>
+        <div>ข้อมูลจริง: 2,192 สังเกตการณ์รายวัน (2020 – 2025)</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 3: RESULTS Q1 - STRATEGY COMPARISON
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">RESEARCH FINDINGS : Q1</span>
+          <h2 class="slide-title">ผลการทดสอบ Backtest เปรียบเทียบ 5 กลยุทธ์</h2>
+          <p class="slide-subtitle">ทดสอบภายใต้โมเดลต้นทุน Dynamic Scaled Transaction Costs (รวมค่า Slippage และค่าธรรมเนียม)</p>
+        </div>
+        <div class="slide-number">03 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>กลยุทธ์ (Strategy)</th>
+              <th>โมเดลต้นทุน</th>
+              <th>CAGR (%)</th>
+              <th>Sharpe Ratio</th>
+              <th>Max Drawdown (%)</th>
+              <th>Calmar Ratio</th>
+              <th>ครั้งที่ Rebalance</th>
+              <th>ต้นทุนรวม ($)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Buy-and-Hold</strong> (เกณฑ์มาตรฐาน)</td>
+              <td>Dynamic Scaled</td>
+              <td style="color:var(--accent-green); font-weight:700;">52.81%</td>
+              <td>0.94</td>
+              <td style="color:var(--accent-coral); font-weight:700;">-86.58%</td>
+              <td>0.61</td>
+              <td>0</td>
+              <td>$0.00</td>
+            </tr>
+            <tr>
+              <td><strong>Threshold-Based</strong> (กรอบเบี่ยงเบน)</td>
+              <td>Dynamic Scaled</td>
+              <td>42.46%</td>
+              <td style="color:var(--accent-green); font-weight:700;">1.31</td>
+              <td style="color:var(--accent-green); font-weight:700;">-42.75%</td>
+              <td>0.99</td>
+              <td>28</td>
+              <td>$1,850.11</td>
+            </tr>
+            <tr>
+              <td><strong>Time-Based</strong> (ปรับรายปฏิทิน)</td>
+              <td>Dynamic Scaled</td>
+              <td>43.51%</td>
+              <td style="color:var(--accent-green); font-weight:700;">1.32</td>
+              <td>-44.09%</td>
+              <td>0.99</td>
+              <td>73</td>
+              <td>$2,843.97</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Regime-Adaptive (GMM)</strong></td>
+              <td>Dynamic Scaled</td>
+              <td>36.02%</td>
+              <td>1.13</td>
+              <td style="color:var(--accent-green); font-weight:700;">-51.71%</td>
+              <td>0.70</td>
+              <td>579</td>
+              <td>$22,061.56</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>RL-Agent (Reinforcement Learning)</strong></td>
+              <td>Dynamic Scaled</td>
+              <td>32.60%</td>
+              <td style="color:var(--accent-green); font-weight:700;">1.20</td>
+              <td style="color:var(--accent-green); font-weight:700;">-39.09%</td>
+              <td style="color:var(--accent-green); font-weight:700;">0.83</td>
+              <td>195</td>
+              <td>$17,470.91</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2" style="margin-top: 0.2rem; gap: 0.75rem;">
+          <div class="card" style="padding: 0.65rem 0.9rem; gap: 0.3rem;">
+            <strong style="color: var(--accent-green); font-size: 0.85rem;">💡 ข้อสรุป 1: ลด Max Drawdown ลงกว่า 47%</strong>
+            <p class="card-text" style="font-size: 0.78rem; line-height: 1.4;">
+              Buy-and-Hold เผชิญ Drawdown วิกฤตถึง <strong>-86.58%</strong> ขณะที่โมเดล AI (RL & Regime) ลดการขาดทุนสะสมเหลือเพียง <strong>-39.09% ถึง -51.71%</strong> รักษาเงินต้นได้จริง
+            </p>
+          </div>
+          <div class="card" style="padding: 0.65rem 0.9rem; gap: 0.3rem;">
+            <strong style="color: var(--accent-purple); font-size: 0.85rem;">💡 ข้อสรุป 2: ยกระดับ Sharpe Ratio สู่ 1.20 - 1.32</strong>
+            <p class="card-text" style="font-size: 0.78rem; line-height: 1.4;">
+              แม้หักลบค่าธรรมเนียมจริงแล้ว ผลตอบแทนต่อหนึ่งหน่วยความเสี่ยง (Risk-Adjusted Return) ยังสูงกว่าการถือแบบดั้งเดิม (0.94) อย่างมีนัยสำคัญ
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>ตอบโจทย์คำถามวิจัยหลัก Q1: ระบบ Rebalance ช่วยลด Drawdown และเพิ่มความคุ้มค่าต่อความเสี่ยงได้จริง</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 4: BOOTSTRAP 95% CONFIDENCE INTERVALS
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">STATISTICAL INFERENCE</span>
+          <h2 class="slide-title">การวิเคราะห์เสถียรภาพผลตอบแทน (Block Bootstrap 1,000 Runs)</h2>
+          <p class="slide-subtitle">การทดสอบช่วงความเชื่อมั่น 95% Confidence Intervals เพื่อยืนยันความน่าเชื่อถือทางสถิติ</p>
+        </div>
+        <div class="slide-number">04 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>กลยุทธ์ (Strategy)</th>
+              <th>Mean Sharpe</th>
+              <th>Sharpe 95% CI</th>
+              <th>Mean CAGR</th>
+              <th>CAGR 95% CI</th>
+              <th>การประเมิน Capital Preservation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Buy-and-Hold</strong></td>
+              <td>0.95</td>
+              <td><span class="tag-stat tag-coral">[0.03, 1.80]</span></td>
+              <td>60.54%</td>
+              <td><span class="tag-stat tag-coral">[-18.15%, 169.93%]</span></td>
+              <td>❌ มีความเสี่ยงขาดทุนระยะยาว (Lower bound ติดลบ -18%)</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Threshold-Based</strong></td>
+              <td>1.31</td>
+              <td><span class="tag-stat tag-green">[0.42, 2.20]</span></td>
+              <td>43.43%</td>
+              <td><span class="tag-stat tag-green">[+10.46%, 81.08%]</span></td>
+              <td>✅ ปกป้องเงินต้นยอดเยี่ยม (Lower bound เป็นบวก +10.4%)</td>
+            </tr>
+            <tr>
+              <td><strong>Time-Based</strong></td>
+              <td>1.33</td>
+              <td><span class="tag-stat tag-green">[0.41, 2.22]</span></td>
+              <td>44.70%</td>
+              <td><span class="tag-stat tag-green">[+10.31%, 85.69%]</span></td>
+              <td>✅ มีเสถียรภาพสูง (Sharpe ไม่หลุด 0.41)</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Regime-Adaptive</strong></td>
+              <td>1.12</td>
+              <td><span class="tag-stat tag-purple">[0.24, 1.94]</span></td>
+              <td>36.47%</td>
+              <td><span class="tag-stat tag-purple">[+4.71%, 70.66%]</span></td>
+              <td>✅ ไม่ติดลบแม้ในกรณีเลวร้ายที่สุด</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>RL-Agent</strong></td>
+              <td>1.22</td>
+              <td><span class="tag-stat tag-green">[0.30, 2.12]</span></td>
+              <td>33.50%</td>
+              <td><span class="tag-stat tag-green">[+6.63%, 64.00%]</span></td>
+              <td>✅ ผลตอบแทนสม่ำเสมอที่สุด กรอบความแปรปรวนแคบ</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card highlight-purple" style="margin-top: 1rem; padding: 1.1rem;">
+          <strong style="color: #FFFFFF;">📊 นัยสำคัญเชิงสถิติ (Statistical Significance):</strong>
+          <p class="card-text" style="margin-top: 0.3rem;">
+            การสุ่มซ้ำ 1,000 ครั้งชี้ชัดว่า <strong>Buy-and-Hold มีความผันแปรของผลตอบแทนกว้างมาก</strong> และมีโอกาสขาดทุนจริงถึง -18.15% ขณะที่ <strong>กลยุทธ์ Rebalancing ทุกแบบมี Lower Bound ของ CAGR เป็นบวกทั้งหมด</strong> พิสูจน์ว่าระบบช่วยสร้างความมั่งคั่งที่ยั่งยืนและลดความเสี่ยงพอร์ตแตกได้อย่างเด็ดขาด
+          </p>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>Non-parametric Resampling ยืนยันว่าผลลัพธ์ไม่ได้เกิดจากความบังเอิญของลำดับเวลา (Overfitting Resistant)</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 5: ADVANCED RISK ANALYTICS
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">QUANTITATIVE RISK ENGINE</span>
+          <h2 class="slide-title">การวิเคราะห์ความเสี่ยงขั้นสูง (Tail-Risk & Downside Analytics)</h2>
+          <p class="slide-subtitle">การคำนวณสถิติความเสี่ยงจากผลการ Rebalance จริงของพอร์ต Regime-Adaptive</p>
+        </div>
+        <div class="slide-number">05 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-title">📉 VaR (95%, 1-Day)</div>
+            <div class="card-stat coral">-2.25%</div>
+            <p class="card-text">ใน 95% ของวันทำการ การสูญเสียสูงสุดจะไม่เกิน 2.25% ต่อวัน</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚠️ CVaR (Expected Shortfall)</div>
+            <div class="card-stat coral">-3.54%</div>
+            <p class="card-text">ผลขาดทุนเฉลี่ยเมื่อเกิดเหตุการณ์ Tail-Risk ที่ทะลุขอบเขต VaR</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚡ Sortino Ratio</div>
+            <div class="card-stat green">1.31</div>
+            <p class="card-text">ประสิทธิภาพผลตอบแทนต่อความเสี่ยงเฉพาะขาลง (Downside Deviation)</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🌐 Beta ต่อ S&P 500</div>
+            <div class="card-stat purple">0.86</div>
+            <p class="card-text">ความอ่อนไหวต่อตลาดหุ้นสหรัฐฯ ต่ำกว่า 1.0 กระจายความเสี่ยงได้ดี</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 0.5rem;">
+          <div class="card highlight-green">
+            <div class="card-title">🌊 Drawdown Underwater Analysis</div>
+            <p class="card-text">
+              ระบบบันทึกค่า Drawdown ตลอด 2,192 วันทำการ โดยมี <strong>Max Drawdown ที่ -51.71%</strong> เทียบกับตลาดคริปโตเพียวๆ ที่ลงลึกกว่า -86% ช่วยให้นักลงทุนสามารถรักษาสภาพคล่องและฟื้นตัวกลับสู่จุดสูงสุดเดิม (High-Water Mark) ได้เร็วกว่า
+            </p>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">📈 60-Day Rolling Sharpe Consistency</div>
+            <p class="card-text">
+              จากการวิเคราะห์ Rolling Sharpe Ratio แบบเคลื่อนที่ 60 วัน ตลอด 2,131 ช่วง พบว่าโมเดลรักษาระดับความคุ้มค่าของผลตอบแทนได้สม่ำเสมอ โดยมีค่ามัธยฐานเกาะอยู่ใกล้เคียงเป้าหมาย Benchmark (1.5) ในช่วงตลาดกระทิง
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>เครื่องชี้วัดความเสี่ยงสอดรับกับเกณฑ์ Basel Committee และมาตรฐานกองทุน Hedge Fund</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 6: RESULTS Q2 - ON-CHAIN & MACRO SIGNALS
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">RESEARCH FINDINGS : Q2</span>
+          <h2 class="slide-title">อิทธิพลของ On-chain Smart Money และปัจจัยเศรษฐกิจมหภาค</h2>
+          <p class="slide-subtitle">การแจกแจงน้ำหนักสัญญาณด้วย Random Forest และการตรวจจับผลกระทบ Macro Catalyst</p>
+        </div>
+        <div class="slide-number">06 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card highlight-purple">
+            <div class="card-title">🐋 1. Feature Importance จาก Random Forest (L1)</div>
+            <p class="card-text" style="margin-bottom: 0.5rem;">
+              การกระจายน้ำหนักของปัจจัย On-chain ในการสังเคราะห์ Smart Money Score:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span>Whale Accumulation Rate (การสะสมของวาฬ)</span>
+                  <strong style="color:var(--accent-green);">49.96%</strong>
+                </div>
+                <div style="background:#2D3748; height:6px; border-radius:3px; margin-top:2px;">
+                  <div style="background:var(--accent-green); width:49.96%; height:100%; border-radius:3px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span>Exchange Outflow (การถอนเหรียญออกจากกระดาน)</span>
+                  <strong style="color:var(--accent-purple);">25.81%</strong>
+                </div>
+                <div style="background:#2D3748; height:6px; border-radius:3px; margin-top:2px;">
+                  <div style="background:var(--accent-purple); width:25.81%; height:100%; border-radius:3px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span>Active Addresses (จำนวนกระเป๋าที่เคลื่อนไหว)</span>
+                  <strong>18.02%</strong>
+                </div>
+                <div style="background:#2D3748; height:6px; border-radius:3px; margin-top:2px;">
+                  <div style="background:var(--accent-blue); width:18.02%; height:100%; border-radius:3px;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span>SOPR (Spent Output Profit Ratio)</span>
+                  <strong>6.21%</strong>
+                </div>
+                <div style="background:#2D3748; height:6px; border-radius:3px; margin-top:2px;">
+                  <div style="background:var(--accent-amber); width:6.21%; height:100%; border-radius:3px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🏛️ 2. ผลกระทบจาก Macro Calendar Events</div>
+            <p class="card-text">
+              ตามข้อเสนอแนะของคณะกรรมการ ได้นำเหตุการณ์ปฏิทินเศรษฐกิจมหภาคเข้าสู่ Feature Engineering:
+            </p>
+            <div style="margin-top: 0.5rem; display:flex; flex-direction:column; gap:0.6rem;">
+              <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:6px; font-size:0.85rem;">
+                <strong style="color:var(--accent-amber);">FOMC Interest Rate Decisions:</strong> ช่วง Fed ปรับขึ้นดอกเบี้ยแรง (2022-2023) Correlation ระหว่าง Crypto และ Tech Stocks พุ่งเข้าหา 0.8+
+              </div>
+              <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:6px; font-size:0.85rem;">
+                <strong style="color:var(--accent-green);">Bitcoin Halving & ETF Approvals:</strong> ตรวจพบ On-chain Smart Money Velocity เร่งตัวก่อนเกิด Event ล่วงหน้า 14-30 วัน
+              </div>
+              <div style="background:var(--card-inner); padding:0.6rem 0.8rem; border-radius:6px; font-size:0.85rem;">
+                <strong style="color:var(--accent-coral);">Layer 4 Early Warning Note:</strong> วิกฤต Black Swan (FTX, COVID) เกิดขึ้นฉับพลัน ต้องปรับจูนค่า Threshold เพิ่มเติมในเฟสถัดไป
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>ตอบโจทย์คำถามวิจัยหลัก Q2: สัญญาณ On-chain และ Macro มีอิทธิพลต่อโครงสร้างความน่าจะเป็นของ Regime</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 7: PROTOTYPE DEMONSTRATION
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">PROTOTYPE SHOWCASE : 50%</span>
+          <h2 class="slide-title">ความสมบูรณ์ของระบบต้นแบบ (Interactive Dashboard)</h2>
+          <p class="slide-subtitle">พัฒนาครบ 6 หน้าฟังก์ชัน ทำงานร่วมกับข้อมูลวิเคราะห์จริงแบบเรียลไทม์</p>
+        </div>
+        <div class="slide-number">07 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card highlight-purple">
+            <div class="card-title">📊 1. Executive & Risk Hub</div>
+            <p class="card-text">
+              • สรุปมูลค่าพอร์ตแบบไดนามิก<br>
+              • <strong>Regime Probability Gauges</strong> (Bull, Bear, Sideways, Crisis)<br>
+              • <strong>Risk Analytics Page:</strong> Correlation Heatmap, Underwater Drawdown, Rolling Sharpe
+            </p>
+          </div>
+
+          <div class="card highlight-green">
+            <div class="card-title">🎯 2. Allocation Control</div>
+            <p class="card-text">
+              • <strong>Interactive Sliders:</strong> ปรับสัดส่วนสินทรัพย์แยกหมวดหมู่<br>
+              • <strong>Auto-Balance to 100%:</strong> ปรับสมดุลอัตโนมัติ<br>
+              • รองรับ <strong>Top 10 Crypto & Stocks</strong> พร้อมปุ่มเพิ่ม Custom Ticker
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">💡 3. XAI & Professional UI</div>
+            <p class="card-text">
+              • <strong>Explainable AI Feed:</strong> อธิบายเหตุผลการตัดสินใจด้วย SHAP<br>
+              • <strong>Historical Regime Timeline</strong> (2020-2025)<br>
+              • <strong>Dark Mode Toggle,</strong> Live Clock, และปุ่ม Export CSV/PDF
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0.75rem; padding: 0.9rem; background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.9rem; color:#FFFFFF;">🌐 <strong>สถานะระบบต้นแบบ:</strong> พร้อมใช้งานจริงผ่านเว็บเบราว์เซอร์ (Port 8080) ทำงานแบบ Client-Side Zero-Latency</span>
+            <span class="tag-stat tag-green">STATUS: READY FOR LIVE DEMO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>URL ต้นแบบ: http://localhost:8080 (Single-Page Application สถาปัตยกรรมแบบ Responsive)</div>
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         SLIDE 8: SUMMARY & ROADMAP
+         ========================================== -->
+    <div class="slide">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <span class="slide-badge">CONCLUSION & ROADMAP</span>
+          <h2 class="slide-title">สรุปผลการดำเนินงาน 50% และแผนงานสู่ 100%</h2>
+          <p class="slide-subtitle">การส่งมอบความก้าวหน้าและการเตรียมความพร้อมสำหรับการสอบป้องกันปริญญานิพนธ์</p>
+        </div>
+        <div class="slide-number">08 / 08</div>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card highlight-green">
+            <div class="card-title">✅ ความสำเร็จที่บรรลุในรอบ 50% (Milestone 2)</div>
+            <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.5rem; font-size:0.88rem;">
+              <div>✔️ <strong>เสร็จสิ้น Pipeline ข้อมูล:</strong> ดึงราคาจริง Real Data จาก Yahoo Finance ครบทุกสินทรัพย์</div>
+              <div>✔️ <strong>พิสูจน์ด้วยสถิติขั้นสูง:</strong> Block Bootstrap 1,000 รอบ ยืนยัน Capital Preservation</div>
+              <div>✔️ <strong>ระบบความเสี่ยงสมบูรณ์:</strong> คำนวณ VaR, CVaR, Sortino, Rolling Sharpe ครบถ้วน</div>
+              <div>✔️ <strong>ระบบต้นแบบพร้อมใช้งาน:</strong> Dashboard 6 หน้า พร้อม Dark Mode และ Allocation Sliders</div>
+            </div>
+          </div>
+
+          <div class="card highlight-purple">
+            <div class="card-title">🚀 แผนการดำเนินงานมุ่งสู่ 100% (Final Defense)</div>
+            <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.5rem; font-size:0.88rem;">
+              <div>🎯 <strong>1. Layer 4 Early Warning Tuning:</strong> ปรับจูนค่า Sensitivity Threshold เพื่อเพิ่ม Lead-Time สำหรับเหตุการณ์วิกฤต Black Swan</div>
+              <div>🎯 <strong>2. Liquidity Stress Testing:</strong> จำลองการทดสอบในสภาวะตลาดขาดสภาพคล่องขั้นรุนแรง</div>
+              <div>🎯 <strong>3. User Usability Testing:</strong> ดำเนินการสำรวจและเก็บผลประเมินความพึงพอใจและการยอมรับจากกลุ่มผู้ใช้งานจริง</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div>โครงงาน Capstone : AI-Powered Smart Portfolio Rebalancing System</div>
+        <div>ขอขอบพระคุณคณะกรรมการทุกท่านสำหรับการรับฟังและการให้ข้อเสนอแนะ</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- แถบปุ่มเลื่อนสไลด์ด้านล่าง -->
+  <div class="controls-bar">
+    <button class="btn-nav" onclick="prevSlide()">◀ ก่อนหน้า</button>
+    <div class="dots-container" id="dotsContainer"></div>
+    <button class="btn-nav" onclick="nextSlide()">ถัดไป ▶</button>
+    <span style="color:var(--text-muted); font-size:0.8rem; margin-left:0.5rem;">(หรือใช้ปุ่มลูกศร ◄ / ► บนคีย์บอร์ด)</span>
+    <button class="btn-nav" onclick="window.print()" style="margin-left: auto;">🖨️ พิมพ์ / บันทึก PDF</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const dotsContainer = document.getElementById('dotsContainer');
+
+    // สร้างจุดแสดงหน้า
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = `dot ${i === 0 ? 'active' : ''}`;
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    const dots = document.querySelectorAll('.dot');
+
+    function updateSlides() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlides();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlides();
+      }
+    }
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      updateSlides();
+    }
+
+    // Keyboard navigation (ซ้าย/ขวา)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>

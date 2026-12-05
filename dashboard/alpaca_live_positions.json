@@ -1,0 +1,36 @@
+{
+  "status": "ACTIVE",
+  "synced_at": "2026-09-18 09:47:56",
+  "portfolio_value": 99979.96,
+  "cash": 85147.4,
+  "invested": 14832.555121,
+  "broker_venue": "Alpaca Paper API v2",
+  "positions": [
+    {
+      "symbol": "BTC",
+      "alpaca_symbol": "BTCUSD",
+      "asset_type": "CRYPTO",
+      "qty": 0.19301625,
+      "current_price": 76846.147,
+      "market_value": 14832.555121,
+      "unrealized_pl": 17.094403,
+      "unrealized_plpc": 0.00115,
+      "side": "long",
+      "status": "ACTIVE / FILLED",
+      "venue": "Alpaca Paper v2"
+    }
+  ],
+  "weights": {
+    "BTC": 0.1484,
+    "ETH": 0.0,
+    "SOL": 0.0,
+    "SPY": 0.0,
+    "QQQ": 0.0,
+    "NVDA": 0.0,
+    "GLD": 0.0,
+    "SLV": 0.0,
+    "USO": 0.0,
+    "UNG": 0.0,
+    "CPER": 0.0
+  }
+}
