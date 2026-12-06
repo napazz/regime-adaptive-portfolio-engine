@@ -1,5 +1,5 @@
-# AI-Powered Smart Portfolio Rebalancing System
-**Digital Arts and Science Capstone Project — Suranaree University of Technology**
+# Regime-adaptive-portfolio-engine
+
 
 An autonomous multi-asset portfolio rebalancing architecture across **Cryptocurrency** (BTC, ETH, SOL), **Equities & FX** (SPY, DXY, VIX), and **Commodities** (GLD, SLV, USO, UNG, CPER).
 
