@@ -30,3 +30,11 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Presentation & defense docs
+*presentation*
+*slides*
+docs/*defense*.md
+docs/capstone_master_cheat_sheet.md
+docs/advisor_meeting_*.md
+
